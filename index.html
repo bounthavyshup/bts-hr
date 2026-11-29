@@ -11,30 +11,64 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="BTS HR">
 <meta name="theme-color" content="#ffffff">
-<style>body{margin:0;background:#fff;font-family:system-ui,sans-serif}#ld{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#a07d2c}#ld img{width:110px;height:110px}</style>
+<style>body{margin:0;background:#fff;font-family:system-ui,sans-serif}#ld{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#a07d2c}#ld img{width:110px;height:110px}.sp{width:30px;height:30px;border:3px solid #f1e3bd;border-top-color:#c9a13b;border-radius:50%;animation:s .9s linear infinite}@keyframes s{to{transform:rotate(360deg)}}</style>
 </head>
 <body>
-<div id="ld"><img src="icon-192.png" alt=""><div id="ldt">ກຳລັງໂຫຼດ...</div></div>
+<div id="ld"><img src="icon-192.png" alt=""><div class="sp"></div><div id="ldt">ກຳລັງໂຫຼດ...</div></div>
 <script>
 (function () {
   var U = 'https://script.google.com/macros/s/AKfycby9_0Ny0E1yT6hA93FOcBxwtbu4nLlvm01QyOh87uPAeBi4ScCFVkYdVjTXnYVLZtEb/exec';
+  if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js').catch(function () { }); } catch (e) { } }
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__bip = e; });
+  var INST = '(' + function () {
+    if ((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone) return;
+    try { if (localStorage.getItem('bts_inst_x') > Date.now()) return; } catch (e) { }
+    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var shown = false;
+    function show(html, act) {
+      if (shown || !document.body) return; shown = true;
+      var d = document.createElement('div');
+      d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:99999;display:flex;align-items:center;gap:10px;background:#fff;color:#1d2733;border-radius:14px;padding:10px 12px;box-shadow:0 8px 28px rgba(0,0,0,.28);font:14px/1.35 "Noto Sans Lao",system-ui,sans-serif';
+      d.innerHTML = '<img src="icon-192.png" style="width:42px;height:42px;border-radius:10px;flex:none"><div style="flex:1">' + html + '</div>' +
+        (act ? '<button data-a="ok" style="background:#1e3a8a;color:#fff;border:0;border-radius:10px;padding:9px 14px;font:inherit;font-weight:700;flex:none">ຕິດຕັ້ງ</button>' : '') +
+        '<button data-a="x" style="background:none;border:0;font-size:22px;color:#6b7785;padding:0 4px;flex:none">×</button>';
+      d.onclick = function (ev) {
+        var a = ev.target && ev.target.getAttribute && ev.target.getAttribute('data-a');
+        if (a === 'ok' && window.__bip) { window.__bip.prompt(); window.__bip = null; d.remove(); }
+        if (a === 'x') { try { localStorage.setItem('bts_inst_x', Date.now() + 7 * 864e5); } catch (e) { } d.remove(); }
+      };
+      document.body.appendChild(d);
+    }
+    var txt = '<b>ຕິດຕັ້ງແອັບ BTS HR</b><br><span style="color:#6b7785;font-size:12.5px">ເປີດໄວ ເຕັມຈໍ ອັບເດດເອງທຸກຄັ້ງ</span>';
+    function bip() { if (window.__bip) show(txt, true); }
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__bip = e; bip(); });
+    window.addEventListener('appinstalled', function () { window.__bip = null; });
+    setTimeout(bip, 1500);
+    if (ios && !/crios|fxios/i.test(navigator.userAgent)) setTimeout(function () {
+      show('<b>ຕິດຕັ້ງແອັບ BTS HR</b><br><span style="color:#6b7785;font-size:12.5px">ກົດ <b>Share</b> (ສີ່ຫຼ່ຽມມີລູກສອນ) → <b>Add to Home Screen</b></span>', false);
+    }, 2500);
+  } + ')();';
   var HEAD = '<script>window.BTS_CONFIG={API_URL:"' + U + '"};<\/script>' +
     '<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.json">' +
-    '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BTS HR"><title>BTS HR</title>';
+    '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BTS HR"><title>BTS HR</title>';
   function boot(h) {
     var i = h.indexOf('<head>');
     h = i < 0 ? HEAD + h : h.slice(0, i + 6) + HEAD + h.slice(i + 6);
+    var j = h.lastIndexOf('</body>'), tail = '<script>' + INST + '<\/script>';
+    h = j < 0 ? h + tail : h.slice(0, j) + tail + h.slice(j);
     document.open(); document.write(h); document.close();
   }
   function cached() { try { return localStorage.getItem('bts_src'); } catch (e) { return null; } }
-  fetch(U + '?src=index', { credentials: 'omit' })
+  var done = false, c = cached();
+  fetch(U + '?src=index', { credentials: 'omit', cache: 'no-store' })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
-    .then(function (h) { if (h.indexOf('<html') < 0) throw new Error('bad'); try { localStorage.setItem('bts_src', h); } catch (e) { } boot(h); })
+    .then(function (h) { if (h.indexOf('<html') < 0) throw new Error('bad'); try { localStorage.setItem('bts_src', h); } catch (e) { } if (!done) { done = true; boot(h); } })
     .catch(function () {
-      var h = cached();
-      if (h) boot(h);
+      if (done) return;
+      if (c) { done = true; boot(c); }
       else document.getElementById('ldt').textContent = 'ໂຫຼດບໍ່ສຳເລັດ — ກວດອິນເຕີເນັດ ແລ້ວລອງໃໝ່';
     });
+  setTimeout(function () { if (!done && c) { done = true; boot(c); } }, 12000);
 })();
 </script>
 </body>
