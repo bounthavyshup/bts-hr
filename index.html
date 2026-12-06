@@ -60,6 +60,7 @@
   }
   function cached() { try { return localStorage.getItem('bts_src'); } catch (e) { return null; } }
   var done = false, c = cached();
+  /* ເປີດໄວ: ມີໂຄດທີ່ເກັບໄວ້ໃນເຄື່ອງ → ເປີດທັນທີ; ດາວໂຫຼດລຸ້ນໃໝ່ເບື້ອງຫຼັງ (ໃຊ້ຕອນເປີດຄັ້ງໜ້າ) */
   fetch(U + '?src=index', { credentials: 'omit', cache: 'no-store' })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
     .then(function (h) { if (h.indexOf('<html') < 0) throw new Error('bad'); try { localStorage.setItem('bts_src', h); } catch (e) { } if (!done) { done = true; boot(h); } })
@@ -68,6 +69,7 @@
       if (c) { done = true; boot(c); }
       else document.getElementById('ldt').textContent = 'ໂຫຼດບໍ່ສຳເລັດ — ກວດອິນເຕີເນັດ ແລ້ວລອງໃໝ່';
     });
+  if (c) { done = true; setTimeout(function () { boot(c); }, 0); }
   setTimeout(function () { if (!done && c) { done = true; boot(c); } }, 12000);
 })();
 </script>
